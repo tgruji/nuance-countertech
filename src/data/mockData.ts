@@ -311,8 +311,11 @@ export function initialFollowers(connections: Connection[]): string[] {
 }
 
 export function initialMetList(): MetEntry[] {
-  const metAt = daysAgo(2);
-  return [{ personId: 'p16', metAt, expiresAt: addDays(metAt, 7) }];
+  const entry = (personId: string, daysSinceMet: number) => {
+    const metAt = daysAgo(daysSinceMet);
+    return { personId, metAt, expiresAt: addDays(metAt, 7) };
+  };
+  return [entry('p16', 2), entry('p14', 4)];
 }
 
 export function initialPosts(): Post[] {
