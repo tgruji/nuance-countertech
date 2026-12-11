@@ -25,7 +25,7 @@ export const PEOPLE: Person[] = [
     ],
     skills: ['Qualitative research', 'Python', 'Science & technology studies', 'UX research'],
     followers: 306, // followers outside the mock network; mock-network followers are counted from state
-    spectrum: { deep: 0, working: 0, light: 0 },
+    spectrum: { 'met-briefly': 0, conversation: 0, 'worked-together': 0, regular: 0 },
   },
   {
     id: 'p1',
@@ -41,7 +41,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'University College London', degree: 'MSc, Human–Computer Interaction', period: '2017 – 2019' }],
     skills: ['Accessibility', 'TypeScript', 'Evaluation design'],
     followers: 4210,
-    spectrum: { deep: 24, working: 140, light: 380 },
+    spectrum: { 'met-briefly': 228, conversation: 152, 'worked-together': 140, regular: 24 },
   },
   {
     id: 'p2',
@@ -57,7 +57,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'London School of Economics', degree: 'MSc, Public Policy', period: '2016 – 2017' }],
     skills: ['Competition policy', 'Labour economics', 'Policy writing'],
     followers: 2890,
-    spectrum: { deep: 15, working: 90, light: 610 },
+    spectrum: { 'met-briefly': 366, conversation: 244, 'worked-together': 90, regular: 15 },
   },
   {
     id: 'p3',
@@ -70,7 +70,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'Uppsala University', degree: 'PhD, Sociology', period: '2003 – 2008' }],
     skills: ['Science & technology studies', 'Ethnography', 'Supervision'],
     followers: 6120,
-    spectrum: { deep: 41, working: 230, light: 120 },
+    spectrum: { 'met-briefly': 72, conversation: 48, 'worked-together': 230, regular: 41 },
   },
   {
     id: 'p4',
@@ -86,7 +86,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'University of Manchester', degree: 'BSc, Economics', period: '2015 – 2018' }],
     skills: ['Product management', 'SQL', 'Roadmapping'],
     followers: 1340,
-    spectrum: { deep: 9, working: 210, light: 290 },
+    spectrum: { 'met-briefly': 174, conversation: 116, 'worked-together': 210, regular: 9 },
   },
   {
     id: 'p5',
@@ -102,7 +102,7 @@ export const PEOPLE: Person[] = [
     ],
     skills: ['UX research', 'Interviewing', 'Health tech'],
     followers: 870,
-    spectrum: { deep: 12, working: 85, light: 110 },
+    spectrum: { 'met-briefly': 66, conversation: 44, 'worked-together': 85, regular: 12 },
   },
   {
     id: 'p6',
@@ -115,7 +115,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'Trinity College Dublin', degree: 'BA, English Literature', period: '2012 – 2016' }],
     skills: ['Entrepreneurship', 'Product strategy', 'Writing'],
     followers: 15400,
-    spectrum: { deep: 6, working: 40, light: 2100 },
+    spectrum: { 'met-briefly': 1260, conversation: 840, 'worked-together': 40, regular: 6 },
   },
   {
     id: 'p7',
@@ -128,7 +128,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'University of Bristol', degree: 'MSc, Data Science', period: '2018 – 2019' }],
     skills: ['Forecasting', 'GIS', 'Python'],
     followers: 990,
-    spectrum: { deep: 11, working: 70, light: 160 },
+    spectrum: { 'met-briefly': 96, conversation: 64, 'worked-together': 70, regular: 11 },
   },
   {
     id: 'p8',
@@ -141,7 +141,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'University of Lisbon', degree: 'BA, Psychology', period: '2012 – 2015' }],
     skills: ['Recruiting', 'Talent acquisition'],
     followers: 22000,
-    spectrum: { deep: 3, working: 25, light: 8900 },
+    spectrum: { 'met-briefly': 5340, conversation: 3560, 'worked-together': 25, regular: 3 },
   },
   {
     id: 'p9',
@@ -157,7 +157,7 @@ export const PEOPLE: Person[] = [
     ],
     skills: ['Algorithmic auditing', 'Machine learning', 'Public policy'],
     followers: 1520,
-    spectrum: { deep: 18, working: 120, light: 95 },
+    spectrum: { 'met-briefly': 57, conversation: 38, 'worked-together': 120, regular: 18 },
   },
   {
     id: 'p10',
@@ -173,7 +173,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'Imperial College London', degree: 'MEng, Computing', period: '2021 – 2025' }],
     skills: ['React', 'Accessibility', 'Testing'],
     followers: 410,
-    spectrum: { deep: 7, working: 60, light: 80 },
+    spectrum: { 'met-briefly': 48, conversation: 32, 'worked-together': 60, regular: 7 },
   },
   {
     id: 'p11',
@@ -186,7 +186,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'University of Oxford', degree: 'MBA', period: '2012 – 2013' }],
     skills: ['Venture capital', 'Civic tech'],
     followers: 9800,
-    spectrum: { deep: 30, working: 150, light: 1400 },
+    spectrum: { 'met-briefly': 840, conversation: 560, 'worked-together': 150, regular: 30 },
   },
   {
     id: 'p12',
@@ -199,7 +199,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'Kingston University', degree: 'BA, Graphic Design', period: '2013 – 2016' }],
     skills: ['Product design', 'Prototyping', 'Design systems'],
     followers: 1700,
-    spectrum: { deep: 14, working: 95, light: 300 },
+    spectrum: { 'met-briefly': 180, conversation: 120, 'worked-together': 95, regular: 14 },
   },
   {
     id: 'p13',
@@ -212,7 +212,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'Sciences Po', degree: 'Master, Human Resources', period: '2017 – 2019' }],
     skills: ['Recruiting', 'Employer branding'],
     followers: 6400,
-    spectrum: { deep: 4, working: 30, light: 4700 },
+    spectrum: { 'met-briefly': 2820, conversation: 1880, 'worked-together': 30, regular: 4 },
   },
   {
     id: 'p14',
@@ -225,7 +225,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'ETH Zürich', degree: 'PhD, Computer Science', period: '2018 – 2023' }],
     skills: ['Interpretability', 'Machine learning'],
     followers: 5300,
-    spectrum: { deep: 19, working: 110, light: 420 },
+    spectrum: { 'met-briefly': 252, conversation: 168, 'worked-together': 110, regular: 19 },
     suggestionReason: 'You both attended NeurIPS 2025',
   },
   {
@@ -239,7 +239,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'University of Cambridge', degree: 'MPhil, Technology Policy', period: '2017 – 2018' }],
     skills: ['Responsible tech', 'Governance', 'Strategy'],
     followers: 7100,
-    spectrum: { deep: 27, working: 160, light: 540 },
+    spectrum: { 'met-briefly': 324, conversation: 216, 'worked-together': 160, regular: 27 },
     suggestionReason: 'Also studied Technology Policy at Cambridge',
   },
   {
@@ -253,7 +253,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'University of Warwick', degree: 'PhD, Sociology', period: '2014 – 2019' }],
     skills: ['Digital sociology', 'Teaching'],
     followers: 3300,
-    spectrum: { deep: 22, working: 180, light: 260 },
+    spectrum: { 'met-briefly': 156, conversation: 104, 'worked-together': 180, regular: 22 },
     suggestionReason: 'Followed by Sofia Lindqvist and 3 others you know',
   },
   {
@@ -267,7 +267,7 @@ export const PEOPLE: Person[] = [
     education: [{ school: 'University of Edinburgh', degree: 'BSc, Computer Science', period: '2010 – 2014' }],
     skills: ['Engineering management', 'Distributed systems'],
     followers: 2100,
-    spectrum: { deep: 16, working: 140, light: 230 },
+    spectrum: { 'met-briefly': 138, conversation: 92, 'worked-together': 140, regular: 16 },
     suggestionReason: 'Also studied Computer Science at Edinburgh',
   },
 ];
@@ -277,25 +277,24 @@ export const getPerson = (id: string): Person => byId.get(id)!;
 
 export function initialConnections(): Connection[] {
   return [
-    { personId: 'p1', type: 'collaborator', context: 'Co-built the accessibility evaluation toolkit during my 2025 internship at Lumen Labs', theirType: 'collaborator', theirContext: 'Built our accessibility toolkit together', since: monthsAgo(16), lastReviewed: monthsAgo(3) },
-    { personId: 'p3', type: 'mentor', context: 'Supervised my undergraduate dissertation on classification systems', theirType: 'mentor', theirContext: 'I supervised Jane’s dissertation', since: monthsAgo(30), lastReviewed: monthsAgo(10) },
-    { personId: 'p9', type: 'collaborator', context: 'Co-organise the Algorithms & Society reading group', theirType: 'classmate', theirContext: 'We’re both at Cambridge', since: monthsAgo(8), lastReviewed: monthsAgo(8) },
-    { personId: 'p10', type: 'mentee', context: 'Mentored him through his first frontend project at Lumen Labs', theirType: 'mentee', theirContext: 'Jane mentored me during my internship', since: monthsAgo(15), lastReviewed: monthsAgo(4) },
-    { personId: 'p5', type: 'classmate', context: 'Same MPhil Technology Policy cohort', theirType: 'classmate', since: monthsAgo(2), lastReviewed: monthsAgo(2) },
-    { personId: 'p4', type: 'colleague', context: 'Both at Northwind Analytics in summer 2023 — different teams', theirType: 'met-briefly', theirContext: 'Met at a Northwind all-hands', since: monthsAgo(40), lastReviewed: monthsAgo(14) },
-    { personId: 'p2', type: 'met-briefly', context: 'Talked for ten minutes after a panel at the Digital Futures Summit 2024', theirType: 'met-briefly', since: monthsAgo(25), lastReviewed: monthsAgo(14) },
-    { personId: 'p6', type: 'online-only', context: 'We commented on each other’s posts about writing tools', theirType: 'online-only', since: monthsAgo(9), lastReviewed: monthsAgo(9) },
-    // Connections made "before the redesign" — one click, no description.
-    { personId: 'p7', type: 'unspecified', context: '', theirType: null, since: monthsAgo(44), lastReviewed: monthsAgo(44) },
-    { personId: 'p8', type: 'unspecified', context: '', theirType: null, since: monthsAgo(28), lastReviewed: monthsAgo(28) },
+    { personId: 'p1', type: 'collaborator', depth: 'worked-together', context: 'Co-built the accessibility evaluation toolkit during my 2025 internship at Lumen Labs', theirType: 'collaborator', theirDepth: 'worked-together', theirContext: 'Built our accessibility toolkit together', since: monthsAgo(16), lastReviewed: monthsAgo(3) },
+    { personId: 'p3', type: 'mentor', depth: 'regular', context: 'Supervised my undergraduate dissertation on classification systems', theirType: 'mentor', theirDepth: 'regular', theirContext: 'I supervised Jane’s dissertation', since: monthsAgo(30), lastReviewed: monthsAgo(10) },
+    { personId: 'p9', type: 'collaborator', depth: 'regular', context: 'Co-organise the Algorithms & Society reading group', theirType: 'classmate', theirDepth: 'regular', theirContext: 'We’re both at Cambridge', since: monthsAgo(8), lastReviewed: monthsAgo(8) },
+    { personId: 'p10', type: 'mentee', depth: 'worked-together', context: 'Mentored him through his first frontend project at Lumen Labs', theirType: 'mentee', theirDepth: 'worked-together', theirContext: 'Jane mentored me during my internship', since: monthsAgo(15), lastReviewed: monthsAgo(4) },
+    { personId: 'p5', type: 'classmate', depth: 'regular', context: 'Same MPhil Technology Policy cohort', theirType: 'classmate', theirDepth: 'regular', since: monthsAgo(2), lastReviewed: monthsAgo(2) },
+    { personId: 'p4', type: 'colleague', depth: 'conversation', context: 'Both at Northwind Analytics in summer 2023 — different teams', theirType: 'met-briefly', theirDepth: 'met-briefly', theirContext: 'Met at a Northwind all-hands', since: monthsAgo(40), lastReviewed: monthsAgo(14) },
+    { personId: 'p2', type: 'met-briefly', depth: 'met-briefly', context: 'Talked for ten minutes after a panel at the Digital Futures Summit 2024', theirType: 'met-briefly', theirDepth: 'met-briefly', since: monthsAgo(25), lastReviewed: monthsAgo(14) },
+    { personId: 'p6', type: 'online-only', depth: 'conversation', context: 'We commented on each other’s posts about writing tools', theirType: 'online-only', theirDepth: 'conversation', since: monthsAgo(9), lastReviewed: monthsAgo(9) },
+    { personId: 'p7', type: 'met-briefly', depth: 'met-briefly', context: 'Met at a transport data meetup in Bristol', theirType: 'met-briefly', theirDepth: 'met-briefly', since: monthsAgo(44), lastReviewed: monthsAgo(44) },
+    { personId: 'p8', type: 'online-only', depth: 'met-briefly', context: 'He messaged me once about a backend role', theirType: 'online-only', theirDepth: 'met-briefly', since: monthsAgo(28), lastReviewed: monthsAgo(28) },
   ];
 }
 
 export function initialInvitations(): Invitation[] {
   return [
-    { id: 'inv1', personId: 'p12', direction: 'incoming', type: 'collaborator', context: 'We were on the same team at HackCambridge 2026 — built the transit accessibility prototype', note: 'Great working with you all weekend! Let’s keep in touch.', sentAt: daysAgo(2) },
-    { id: 'inv2', personId: 'p11', direction: 'incoming', type: 'met-briefly', context: 'We spoke after your panel at the Cambridge Tech Ethics Forum', note: 'Enjoyed your question about metrics — would love to stay in touch.', sentAt: daysAgo(5) },
-    { id: 'inv3', personId: 'p13', direction: 'incoming', type: 'online-only', context: 'I came across your profile', note: 'Hi Jane, I’d like to add you to my professional network.', sentAt: daysAgo(9) },
+    { id: 'inv1', personId: 'p12', direction: 'incoming', type: 'other', label: 'Hackathon teammate', depth: 'worked-together', context: 'We were on the same team at HackCambridge 2026 — built the transit accessibility prototype', note: 'Great working with you all weekend! Let’s keep in touch.', sentAt: daysAgo(2) },
+    { id: 'inv2', personId: 'p11', direction: 'incoming', type: 'met-briefly', depth: 'conversation', context: 'We spoke after your panel at the Cambridge Tech Ethics Forum', note: 'Enjoyed your question about metrics — would love to stay in touch.', sentAt: daysAgo(5) },
+    { id: 'inv3', personId: 'p13', direction: 'incoming', type: 'online-only', depth: 'met-briefly', context: 'I came across your profile', note: 'Hi Jane, I’d like to add you to my professional network.', sentAt: daysAgo(9) },
   ];
 }
 

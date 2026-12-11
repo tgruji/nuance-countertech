@@ -23,9 +23,10 @@ Then open the URL Vite prints (usually http://localhost:5173). Stop it with Ctrl
    "500+ connections") and the *Nuance redesign*. Both modes show the same network.
 2. **Connect** on a suggested person: with the *reflection buffer* on (My Network → Reflection settings),
    they go onto your **Met list** for a 7-day reflection period — nothing is sent. Confirm (→ describe the
-   relationship and send the invitation), dismiss, or leave it pending; unconfirmed encounters lapse.
+   relationship and send the invitation), dismiss, or leave it pending; unconfirmed encounters are removed
+   from the Met list after 7 days, and only a new Connect request restarts the process.
    With the buffer off, Connect goes straight to the invitation step: choose a relationship type and say
-   what it rests on. If you pick a brief encounter, Nuance suggests following instead.
+   what it rests on, and how well you know them.
 3. **My Network → Invitations**: see how the sender describes the relationship. You can *Agree & accept*,
    *describe it differently* (both descriptions are kept), *Follow instead*, or *Ignore*.
 4. **Due for reflection**: connections come back for review over time (brief: 6 months, shared
@@ -46,4 +47,4 @@ Then open the URL Vite prints (usually http://localhost:5173). Stop it with Ctrl
 | `src/data/mockData.ts` | Fictional people, connections, invitations, posts, messages |
 | `src/store/AppContext.tsx` | App state, actions, and localStorage persistence |
 | `src/components/` | Navbar, post cards, relationship form, connect/reflect modals, Met list, … |
-| `src/pages/` | Home, Network, Profile, Messaging, Notifications, About |
+| `src/pages/` | Home, Network, Profile, Messaging, Notifications |

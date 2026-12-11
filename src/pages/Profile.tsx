@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { ArrowLeftRight, Briefcase, GraduationCap, MapPin, MessageSquare, Pencil, RefreshCw } from 'lucide-react';
 import { ME_ID, PEOPLE, getPerson } from '../data/mockData';
 import { useApp } from '../store/AppContext';
-import { descriptionsDiffer, nextReflectionDate, tierOf } from '../lib/relationships';
+import { depthKey, descriptionsDiffer, nextReflectionDate } from '../lib/relationships';
 import { duration, firstName, formatDate, navigate } from '../lib/utils';
-import { Avatar, Button, Card, PersonLink } from '../components/ui';
-import { RelationshipBadge, TypePill } from '../components/RelationshipBadge';
+import { Avatar, Button, Card, ConfirmPopover, PersonLink } from '../components/ui';
+import { RelationshipBadge, RelationshipPills } from '../components/RelationshipBadge';
 import { Spectrum } from '../components/Spectrum';
 import { ConnectButton, FollowButton } from '../components/ConnectButton';
 import { ReflectModal } from '../components/ReflectModal';
@@ -13,7 +13,7 @@ import { useMySpectrum } from '../components/Sidebars';
 
 function RelationshipCard({ personId }: { personId: string }) {
   const app = useApp();
-  const [reflecting, setReflecting] = useState<{ edit: boolean } | null>(null);
+  const [reflecting, setReflecting] = useState(false);
   const conn = app.connectionOf(personId);
   if (!conn) return null;
   const person = getPerson(personId);
@@ -25,10 +25,7 @@ function RelationshipCard({ personId }: { personId: string }) {
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-xl font-semibold">How you know each other</h2>
         <div className="flex gap-2">
-          <Button size="sm" variant="ghost" onClick={() => setReflecting({ edit: true })}>
-            <Pencil size={14} /> Edit
-          </Button>
-          <Button size="sm" variant={app.isDue(conn) ? 'primary' : 'secondary'} onClick={() => setReflecting({ edit: false })}>
+          <Button size="sm" variant="secondary" onClick={() => setReflecting(true)}>
             <RefreshCw size={14} /> Reflect
           </Button>
         </div>
@@ -36,7 +33,7 @@ function RelationshipCard({ personId }: { personId: string }) {
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg bg-black/[0.03] p-3">
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-black/50">Your description</p>
-          <TypePill type={conn.type} />
+          <RelationshipPills type={conn.type} label={conn.label} depth={conn.depth} />
           <p className="mt-1.5 text-sm italic text-black/70">
             {conn.context ? `“${conn.context}”` : 'Not described yet.'}
           </p>
@@ -45,7 +42,7 @@ function RelationshipCard({ personId }: { personId: string }) {
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-black/50">{name}’s description</p>
           {conn.theirType ? (
             <>
-              <TypePill type={conn.theirType} />
+              <RelationshipPills type={conn.theirType} label={conn.theirLabel} depth={conn.theirDepth} />
               {conn.theirContext && <p className="mt-1.5 text-sm italic text-black/70">“{conn.theirContext}”</p>}
             </>
           ) : (
@@ -65,7 +62,7 @@ function RelationshipCard({ personId }: { personId: string }) {
           ? ' · Renewal reminders off'
           : next && (app.isDue(conn) ? ' · Reflection due now' : ` · Next reflection ${formatDate(next)}`)}
       </p>
-      {reflecting && <ReflectModal personId={personId} startEditing={reflecting.edit} onClose={() => setReflecting(null)} />}
+      {reflecting && <ReflectModal personId={personId} onClose={() => setReflecting(false)} />}
     </Card>
   );
 }
@@ -82,7 +79,7 @@ export function Profile({ id }: { id: string }) {
   // Mock profiles store counts excluding Jane; Jane's own side comes from live state,
   // so accepting, removing or downgrading updates every count shown here.
   const spectrum = isMe ? mySpectrum : { ...person.spectrum, unknown: 0 };
-  if (!isMe && conn) spectrum[tierOf(conn.theirType ?? conn.type)]++;
+  if (!isMe && conn) spectrum[depthKey(conn.theirDepth ?? conn.depth)]++;
   const connectionCount = isMe ? app.connections.length : Object.values(spectrum).reduce((a, b) => a + b, 0);
   const followerCount = isMe
     ? person.followers + app.followers.length
@@ -143,15 +140,24 @@ export function Profile({ id }: { id: string }) {
                 <>
                   <Button onClick={() => navigate('/messaging')}><MessageSquare size={16} /> Message</Button>
                   {/* Without facets the relationship card is hidden, so reconsidering happens from here. */}
-                  {app.redesign && !app.faceted && app.renewalReminders && (
-                    <Button variant={app.isDue(conn) ? 'primary' : 'secondary'} onClick={() => setReflecting(true)}>
+                  {app.redesign && !app.faceted && (
+                    <Button variant="secondary" onClick={() => setReflecting(true)}>
                       <RefreshCw size={16} /> Reflect
                     </Button>
                   )}
                   {!app.faceted && (
-                    <Button variant="muted" onClick={() => confirm(`Remove ${person.name} from your connections?`) && app.removeConnection(person.id, false)}>
-                      Remove connection
-                    </Button>
+                    <ConfirmPopover
+                      align="left"
+                      title={`Remove ${person.name} from your connections?`}
+                      detail={`${firstName(person.name)} won’t be notified.`}
+                      confirmLabel="Remove"
+                      onConfirm={() => app.removeConnection(person.id, false)}
+                      trigger={(toggle, open) => (
+                        <Button variant="muted" aria-expanded={open} onClick={toggle}>
+                          Remove connection
+                        </Button>
+                      )}
+                    />
                   )}
                 </>
               ) : (

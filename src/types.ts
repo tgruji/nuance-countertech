@@ -8,10 +8,17 @@ export type RelationshipType =
   | 'classmate'
   | 'met-briefly'
   | 'online-only'
+  | 'other' // the user's own description, stored in `label`
   | 'unspecified'; // created in "standard" mode, or before the redesign
 
-/** Depth tiers group relationship types and set how often they are revisited. */
-export type Tier = 'deep' | 'working' | 'light' | 'unknown';
+/**
+ * How well you know someone — chosen separately from how you know them.
+ * Charts, feed filters and renewal intervals are organised by depth.
+ */
+export type Depth = 'met-briefly' | 'conversation' | 'worked-together' | 'regular';
+
+/** A depth, or 'unknown' for connections that haven't been described. */
+export type DepthKey = Depth | 'unknown';
 
 /** 'redesign' = Nuance's countertechnology; 'standard' = conventional one-click connections. */
 export type Mode = 'redesign' | 'standard';
@@ -42,7 +49,7 @@ export interface Person {
   /** Followers outside the mock network (excluding the viewer, who is counted from follow state). */
   followers: number;
   /** Their connections by depth, excluding the viewer (who is counted from connection state). */
-  spectrum: { deep: number; working: number; light: number };
+  spectrum: Record<Depth, number>;
   suggestionReason?: string;
 }
 
@@ -50,9 +57,15 @@ export interface Connection {
   personId: string;
   /** How *I* describe the relationship. */
   type: RelationshipType;
+  /** My own wording when type is 'other'. */
+  label?: string;
+  /** How well I know them. null = not described. */
+  depth: Depth | null;
   context: string;
   /** How *they* describe it (expressed from my point of view). null = not described. */
   theirType: RelationshipType | null;
+  theirLabel?: string;
+  theirDepth?: Depth | null;
   theirContext?: string;
   since: string; // ISO date
   lastReviewed: string; // ISO date
@@ -63,6 +76,8 @@ export interface Invitation {
   personId: string;
   direction: 'incoming' | 'outgoing';
   type: RelationshipType; // the sender's description, from the recipient's point of view
+  label?: string;
+  depth?: Depth | null;
   context: string;
   note?: string;
   sentAt: string;

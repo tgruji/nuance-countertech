@@ -5,7 +5,6 @@ import { Network } from './pages/Network';
 import { Profile } from './pages/Profile';
 import { Messaging } from './pages/Messaging';
 import { Notifications } from './pages/Notifications';
-import { About } from './pages/About';
 import { useApp } from './store/AppContext';
 
 export type Route =
@@ -13,7 +12,6 @@ export type Route =
   | { page: 'network' }
   | { page: 'messaging' }
   | { page: 'notifications' }
-  | { page: 'about' }
   | { page: 'profile'; id: string };
 
 // A tiny hash router: #/, #/network, #/profile/p1, ...
@@ -23,7 +21,6 @@ function parseHash(hash: string): Route {
     case 'network':
     case 'messaging':
     case 'notifications':
-    case 'about':
       return { page };
     case 'profile':
       return { page: 'profile', id: id ?? 'me' };
@@ -57,7 +54,6 @@ export default function App() {
         {route.page === 'network' && <Network />}
         {route.page === 'messaging' && <Messaging />}
         {route.page === 'notifications' && <Notifications />}
-        {route.page === 'about' && <About />}
         {route.page === 'profile' && <Profile key={route.id} id={route.id} />}
       </div>
     </>

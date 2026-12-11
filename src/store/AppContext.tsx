@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Connection, Invitation, MetEntry, Mode, Post, RelationshipType } from '../types';
+import type { Connection, Depth, Invitation, MetEntry, Mode, Post, RelationshipType } from '../types';
 import {
-  ME_ID,
   initialConnections,
   initialFollowers,
   initialFollowing,
@@ -9,7 +8,7 @@ import {
   initialInvitations,
   initialPosts,
 } from '../data/mockData';
-import { MET_REFLECTION_DAYS, isReflectionDue } from '../lib/relationships';
+import { LEGACY_DEPTH, MET_REFLECTION_DAYS, isMetExpired, isReflectionDue } from '../lib/relationships';
 import { addDays } from '../lib/utils';
 
 const STORAGE_KEY = 'nuance-demo-v1';
@@ -40,6 +39,9 @@ interface AppState {
 
 export interface RelationshipDetails {
   type: RelationshipType;
+  /** The user's own wording when type is 'other'. */
+  label?: string;
+  depth: Depth;
   context: string;
   note?: string;
 }
@@ -69,6 +71,17 @@ function loadState(): AppState {
       const saved = JSON.parse(raw);
       const merged: AppState = { ...initialState(), ...saved };
       if (!saved.followers) merged.followers = initialFollowers(merged.connections);
+      // Saved before depth was chosen separately: derive it from the relationship type once.
+      merged.connections = merged.connections.map((c) =>
+        c.depth === undefined
+          ? { ...c, depth: LEGACY_DEPTH[c.type], theirDepth: c.theirType ? LEGACY_DEPTH[c.theirType] : null }
+          : c,
+      );
+      merged.invitations = merged.invitations.map((i) =>
+        i.depth === undefined ? { ...i, depth: LEGACY_DEPTH[i.type] } : i,
+      );
+      // Met list entries whose 7 days ran out while the app was closed are dropped.
+      merged.metList = merged.metList.filter((m) => !isMetExpired(m));
       return merged;
     }
   } catch {
@@ -99,6 +112,8 @@ function useAppStore() {
     personId,
     direction: 'outgoing',
     type: details?.type ?? 'unspecified',
+    label: details?.label,
+    depth: details?.depth ?? null,
     context: details?.context ?? '',
     note: details?.note,
     sentAt: now(),
@@ -114,11 +129,12 @@ function useAppStore() {
       (i) => i.direction === 'outgoing' && i.type === 'unspecified' && !i.deliberate,
     );
     if (undescribed.length === 0) return {};
-    const fresh = undescribed.filter((i) => !s.metList.some((m) => m.personId === i.personId));
+    const active = s.metList.filter((m) => !isMetExpired(m));
+    const fresh = undescribed.filter((i) => !active.some((m) => m.personId === i.personId));
     return {
       invitations: s.invitations.filter((i) => !undescribed.includes(i)),
       metList: [
-        ...s.metList,
+        ...active,
         ...fresh.map((i) => ({ personId: i.personId, metAt: i.sentAt, expiresAt: addDays(i.sentAt, MET_REFLECTION_DAYS) })),
       ],
     };
@@ -148,12 +164,14 @@ function useAppStore() {
     setRenewalReminders: (on: boolean) => update(() => ({ renewalReminders: on })),
     setFacetedConnections: (on: boolean) => update(() => ({ facetedConnections: on })),
 
+    /** A new Connect request is the only way back onto the list once an entry has expired. */
     addToMetList: (personId: string) =>
-      update((s) =>
-        s.metList.some((m) => m.personId === personId)
+      update((s) => {
+        const active = s.metList.filter((m) => !isMetExpired(m));
+        return active.some((m) => m.personId === personId)
           ? {}
-          : { metList: [...s.metList, { personId, metAt: now(), expiresAt: addDays(now(), MET_REFLECTION_DAYS) }] },
-      ),
+          : { metList: [...active, { personId, metAt: now(), expiresAt: addDays(now(), MET_REFLECTION_DAYS) }] };
+      }),
 
     /**
      * Confirm an encounter: leaves the Met list and enters the normal invitation workflow.
@@ -170,11 +188,9 @@ function useAppStore() {
 
     leaveMetPending: (personId: string) => updateMet(personId, { leftPending: true }),
 
-    restartMet: (personId: string) =>
-      updateMet(personId, { metAt: now(), expiresAt: addDays(now(), MET_REFLECTION_DAYS), leftPending: false }),
-
-    /** Demo helper: end the reflection period now instead of waiting seven days. */
-    expireMetNow: (personId: string) => updateMet(personId, { expiresAt: now() }),
+    /** Demo helper: end the reflection period now instead of waiting seven days (the entry is removed). */
+    expireMetNow: (personId: string) =>
+      update((s) => ({ metList: s.metList.filter((m) => m.personId !== personId) })),
 
     withdrawInvitation: (id: string) =>
       update((s) => ({ invitations: s.invitations.filter((i) => i.id !== id) })),
@@ -189,8 +205,12 @@ function useAppStore() {
         const conn: Connection = {
           personId: inv.personId,
           type: standard ? 'unspecified' : details?.type ?? inv.type,
+          label: standard ? undefined : details ? details.label : inv.label,
+          depth: standard ? null : details?.depth ?? inv.depth ?? null,
           context: standard ? '' : details?.context ?? inv.context,
           theirType: inv.type === 'unspecified' ? null : inv.type,
+          theirLabel: inv.label,
+          theirDepth: inv.depth ?? null,
           theirContext: inv.context || undefined,
           since: now(),
           lastReviewed: now(),
@@ -223,8 +243,12 @@ function useAppStore() {
         const conn: Connection = {
           personId: inv.personId,
           type: inv.type,
+          label: inv.label,
+          depth: inv.depth ?? null,
           context: inv.context,
           theirType: inv.type === 'unspecified' ? null : inv.type,
+          theirLabel: inv.label,
+          theirDepth: inv.depth ?? null,
           theirContext: inv.context || undefined,
           since: now(),
           lastReviewed: now(),
@@ -241,7 +265,7 @@ function useAppStore() {
       update((s) => ({
         connections: s.connections.map((c) =>
           c.personId === personId
-            ? { ...c, type: details.type, context: details.context, lastReviewed: now() }
+            ? { ...c, type: details.type, label: details.label, depth: details.depth, context: details.context, lastReviewed: now() }
             : c,
         ),
       })),
@@ -275,14 +299,6 @@ function useAppStore() {
         liked: s.liked.includes(postId) ? s.liked.filter((p) => p !== postId) : [...s.liked, postId],
       })),
 
-    addPost: (content: string) =>
-      update((s) => ({
-        posts: [
-          { id: `post-${Date.now()}`, authorId: ME_ID, createdAt: now(), content, likes: 0, comments: 0, reposts: 0 },
-          ...s.posts,
-        ],
-      })),
-
     resetDemo: () => {
       setState(initialState());
       setResetCount((n) => n + 1);
@@ -297,7 +313,9 @@ function useAppStore() {
       /** Relationship types, contexts and depth charts are shown. Standard mode never shows them. */
       faceted: state.mode === 'redesign' && state.facetedConnections,
       isDue: (c: Connection) => state.renewalReminders && isReflectionDue(c, state.facetedConnections),
-      metEntryFor: (id: string) => state.metList.find((m) => m.personId === id),
+      /** Expired entries are treated as gone, so the person's Connect button is available again. */
+      metList: state.metList.filter((m) => !isMetExpired(m)),
+      metEntryFor: (id: string) => state.metList.find((m) => m.personId === id && !isMetExpired(m)),
       connectionOf: (id: string) => state.connections.find((c) => c.personId === id),
       incomingInvitationFrom: (id: string) =>
         state.invitations.find((i) => i.personId === id && i.direction === 'incoming'),

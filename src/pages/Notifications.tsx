@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Hourglass, ThumbsUp, UserPlus, Eye } from 'lucide-react';
 import { getPerson } from '../data/mockData';
 import { useApp } from '../store/AppContext';
-import { RELATIONSHIPS } from '../lib/relationships';
+import { DEPTHS, relationshipLabel } from '../lib/relationships';
 import { duration, firstName, navigate, timeAgoShort } from '../lib/utils';
 import { Avatar, Card } from '../components/ui';
 import { ProfileSidebar } from '../components/Sidebars';
@@ -26,7 +26,7 @@ export function useNotifications(): Notice[] {
         <>
           <b>{p.name}</b> wants to connect
           {app.faceted && inv.type !== 'unspecified' && (
-            <> and describes you as: <b>{RELATIONSHIPS[inv.type].label.toLowerCase()}</b> — “{inv.context}”</>
+            <> and describes you as: <b>{relationshipLabel(inv.type, inv.label).toLowerCase()}</b>{inv.depth && <> ({DEPTHS[inv.depth].label.toLowerCase()})</>} — “{inv.context}”</>
           )}
         </>
       ),

@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { Hourglass } from 'lucide-react';
-import type { Person, RelationshipType } from '../types';
-import { RELATIONSHIPS, SELECTABLE_TYPES, TIERS, tierOf } from '../lib/relationships';
+import type { Depth, Person, RelationshipType } from '../types';
+import { DEPTHS, DEPTH_ORDER, PRESET_TYPES, RELATIONSHIPS, TYPE_BADGE } from '../lib/relationships';
 import { firstName } from '../lib/utils';
 import type { RelationshipDetails } from '../store/AppContext';
 import { Button } from './ui';
 
 const MIN_CONTEXT = 8;
+const MIN_LABEL = 2;
 
 /**
- * Deliberate friction: a connection can't be created or changed without
- * choosing a relationship type and saying, in your own words, what it rests on.
+ * Deliberate friction: a connection can't be created or changed without saying
+ * how you know someone (a preset, or your own words), how well you know them
+ * (a preset depth), and what the relationship rests on.
  */
 export function RelationshipForm({
   person,
@@ -19,7 +20,6 @@ export function RelationshipForm({
   submitLabel,
   onSubmit,
   onCancel,
-  onFollowInstead,
 }: {
   person: Person;
   initial?: Partial<RelationshipDetails>;
@@ -27,27 +27,36 @@ export function RelationshipForm({
   submitLabel: string;
   onSubmit: (d: RelationshipDetails) => void;
   onCancel: () => void;
-  onFollowInstead?: () => void;
 }) {
   const [type, setType] = useState<RelationshipType | null>(
     initial?.type && initial.type !== 'unspecified' ? initial.type : null,
   );
+  const [label, setLabel] = useState(initial?.label ?? '');
+  const [depth, setDepth] = useState<Depth | null>(initial?.depth ?? null);
   const [context, setContext] = useState(initial?.context ?? '');
   const [note, setNote] = useState(initial?.note ?? '');
   const name = firstName(person.name);
-  const valid = type !== null && context.trim().length >= MIN_CONTEXT;
+  const typeValid = type !== null && (type !== 'other' || label.trim().length >= MIN_LABEL);
+  const valid = typeValid && depth !== null && context.trim().length >= MIN_CONTEXT;
   const info = type ? RELATIONSHIPS[type] : null;
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid) onSubmit({ type: type!, context: context.trim(), note: note.trim() || undefined });
+        if (valid)
+          onSubmit({
+            type: type!,
+            label: type === 'other' ? label.trim() : undefined,
+            depth: depth!,
+            context: context.trim(),
+            note: note.trim() || undefined,
+          });
       }}
     >
       <p className="mb-3 text-sm font-semibold">How do you know {name}?</p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {SELECTABLE_TYPES.map((t) => {
+        {PRESET_TYPES.map((t) => {
           const r = RELATIONSHIPS[t];
           const Icon = r.icon;
           const selected = t === type;
@@ -60,7 +69,7 @@ export function RelationshipForm({
                 selected ? 'bg-brand/5 ring-2 ring-brand' : 'ring-black/15 hover:bg-black/[0.03]'
               }`}
             >
-              <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-1 ring-inset ${TIERS[r.tier].badge}`}>
+              <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-1 ring-inset ${TYPE_BADGE}`}>
                 <Icon size={15} />
               </span>
               <span>
@@ -70,6 +79,30 @@ export function RelationshipForm({
             </button>
           );
         })}
+        {/* Free-text option: the user names the relationship themselves. */}
+        <label
+          className={`flex cursor-text items-center gap-2.5 rounded-lg p-2.5 ring-1 transition ${
+            type === 'other' ? 'bg-brand/5 ring-2 ring-brand' : 'ring-black/15 hover:bg-black/[0.03]'
+          }`}
+        >
+          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-1 ring-inset ${TYPE_BADGE}`}>
+            <RELATIONSHIPS.other.icon size={15} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">Something else</span>
+            <input
+              value={label}
+              onFocus={() => setType('other')}
+              onChange={(e) => {
+                setLabel(e.target.value);
+                setType('other');
+              }}
+              maxLength={40}
+              placeholder="Describe it in your own words"
+              className="mt-0.5 w-full rounded bg-transparent text-xs outline-none placeholder:text-black/50"
+            />
+          </span>
+        </label>
       </div>
 
       {info && (
@@ -93,21 +126,28 @@ export function RelationshipForm({
         </div>
       )}
 
-      {type && tierOf(type) === 'light' && (
-        <div className="mt-3 flex gap-2.5 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-          <Hourglass size={18} className="mt-0.5 shrink-0" />
-          <div>
-            Brief encounters are welcome — but this connection will be shown as one, and Nuance will ask
-            you to revisit it in {TIERS.light.reviewMonths} months.
-            {onFollowInstead && (
-              <>
-                {' '}If you mainly want to see {name}’s posts,{' '}
-                <button type="button" onClick={onFollowInstead} className="font-semibold text-brand hover:underline">
-                  follow instead
-                </button>
-                .
-              </>
-            )}
+      {info && (
+        <div className="mt-4">
+          <p className="mb-2 text-sm font-semibold">
+            How well do you know {name}? <span className="text-red-700">*</span>
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {DEPTH_ORDER.map((d) => (
+              <button
+                type="button"
+                key={d}
+                onClick={() => setDepth(d)}
+                className={`rounded-lg p-2 text-left ring-1 transition ${
+                  depth === d ? 'bg-brand/5 ring-2 ring-brand' : 'ring-black/15 hover:bg-black/[0.03]'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-sm font-semibold">
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${DEPTHS[d].bar}`} />
+                  {DEPTHS[d].label}
+                </span>
+                <span className="block text-xs leading-snug text-black/60">{DEPTHS[d].description}</span>
+              </button>
+            ))}
           </div>
         </div>
       )}

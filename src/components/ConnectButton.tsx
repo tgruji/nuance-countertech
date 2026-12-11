@@ -4,7 +4,7 @@ import { getPerson } from '../data/mockData';
 import { useApp, type RelationshipDetails } from '../store/AppContext';
 import { MET_REFLECTION_DAYS } from '../lib/relationships';
 import { firstName, navigate } from '../lib/utils';
-import { Button, Modal } from './ui';
+import { Button, ConfirmPopover, Modal } from './ui';
 import { RelationshipForm } from './RelationshipForm';
 
 /** The invitation step: describe the relationship, then send. */
@@ -17,7 +17,6 @@ export function ConnectModal({
   onSend: (d: RelationshipDetails) => void;
   onClose: () => void;
 }) {
-  const app = useApp();
   const person = getPerson(personId);
   return (
     <Modal title={`Connect with ${firstName(person.name)}`} onClose={onClose} wide>
@@ -34,14 +33,6 @@ export function ConnectModal({
           onSend(d);
           onClose();
         }}
-        onFollowInstead={
-          app.isFollowing(personId)
-            ? undefined
-            : () => {
-                app.toggleFollow(personId);
-                onClose();
-              }
-        }
       />
     </Modal>
   );
@@ -71,15 +62,19 @@ export function ConnectButton({
 
   if (outgoing) {
     return (
-      <Button
-        size={size}
-        variant="muted"
-        className={className}
-        title="Click to withdraw"
-        onClick={() => confirm(`Withdraw your invitation to ${person.name}?`) && app.withdrawInvitation(outgoing.id)}
-      >
-        <Clock size={16} /> Pending
-      </Button>
+      <ConfirmPopover
+        // Small buttons sit in the right-hand sidebars; the full-size one is at the left of a profile header.
+        align={size === 'sm' ? 'right' : 'left'}
+        title={`Withdraw your invitation to ${person.name}?`}
+        detail="You can send a new invitation later."
+        confirmLabel="Withdraw"
+        onConfirm={() => app.withdrawInvitation(outgoing.id)}
+        trigger={(toggle, open) => (
+          <Button size={size} variant="muted" className={className} title="Click to withdraw" aria-expanded={open} onClick={toggle}>
+            <Clock size={16} /> Pending
+          </Button>
+        )}
+      />
     );
   }
 

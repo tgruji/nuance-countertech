@@ -1,16 +1,16 @@
-import { Bookmark, Hourglass, Info } from 'lucide-react';
+import { Bookmark, Hourglass } from 'lucide-react';
 import { ME_ID, PEOPLE, getPerson } from '../data/mockData';
 import { useApp } from '../store/AppContext';
-import { tierOf } from '../lib/relationships';
-import type { Tier } from '../types';
+import { depthKey } from '../lib/relationships';
+import type { DepthKey } from '../types';
 import { Avatar, Card, PersonLink } from './ui';
 import { Spectrum } from './Spectrum';
 import { ConnectButton, FollowButton } from './ConnectButton';
 
-export function useMySpectrum(): Record<Tier, number> {
+export function useMySpectrum(): Record<DepthKey, number> {
   const { connections } = useApp();
-  const counts: Record<Tier, number> = { deep: 0, working: 0, light: 0, unknown: 0 };
-  connections.forEach((c) => counts[tierOf(c.type)]++);
+  const counts: Record<DepthKey, number> = { 'met-briefly': 0, conversation: 0, 'worked-together': 0, regular: 0, unknown: 0 };
+  connections.forEach((c) => counts[depthKey(c.depth)]++);
   return counts;
 }
 
@@ -90,20 +90,8 @@ export function SuggestionsSidebar() {
           ))}
         </ul>
       </Card>
-      {app.faceted && (
-        <Card className="p-4 text-xs text-black/70">
-          <p className="mb-1 flex items-center gap-1.5 font-semibold text-black/90">
-            <Info size={14} /> Why does Nuance ask how you know people?
-          </p>
-          A connection here is a claim that a professional relationship exists. Describing it keeps a ten-minute
-          conference chat and a year-long collaboration from looking the same.{' '}
-          <a href="#/about" className="font-semibold text-brand hover:underline">
-            Learn more
-          </a>
-        </Card>
-      )}
       <footer className="px-4 text-center text-xs text-black/50">
-        <a href="#/about" className="hover:text-brand hover:underline">About</a> · Accessibility · Privacy & Terms
+        Accessibility · Privacy & Terms
         <p className="mt-1">Nuance — a speculative redesign for the R175 Countertechnologies project. All profiles are fictional.</p>
       </footer>
     </div>

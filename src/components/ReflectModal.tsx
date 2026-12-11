@@ -5,29 +5,20 @@ import { useApp } from '../store/AppContext';
 import { descriptionsDiffer } from '../lib/relationships';
 import { duration, firstName } from '../lib/utils';
 import { Avatar, Modal } from './ui';
-import { TypePill } from './RelationshipBadge';
+import { RelationshipPills } from './RelationshipBadge';
 import { RelationshipForm } from './RelationshipForm';
 
 /**
  * Revisiting a connection: is this still an accurate description of the relationship?
  * Every outcome — confirm, redescribe, downgrade to follow, remove — is equally easy.
  */
-export function ReflectModal({
-  personId,
-  onClose,
-  startEditing = false,
-}: {
-  personId: string;
-  onClose: () => void;
-  /** Open directly on the edit form (the "Edit" button), rather than on the reflection question. */
-  startEditing?: boolean;
-}) {
+export function ReflectModal({ personId, onClose }: { personId: string; onClose: () => void }) {
   const app = useApp();
   const conn = app.connectionOf(personId);
   const person = getPerson(personId);
   const name = firstName(person.name);
   // Without facets there is nothing to describe: only keep / follow / remove are offered.
-  const [editing, setEditing] = useState(app.faceted && (startEditing || conn?.type === 'unspecified'));
+  const [editing, setEditing] = useState(app.faceted && conn?.type === 'unspecified');
 
   if (!conn) return null;
 
@@ -47,7 +38,7 @@ export function ReflectModal({
   );
 
   return (
-    <Modal title={startEditing ? 'Edit relationship' : 'Reflect on this connection'} onClose={onClose} wide>
+    <Modal title="Reflect on this connection" onClose={onClose} wide>
       <div className="flex items-center gap-3">
         <Avatar person={person} size="md" />
         <div>
@@ -70,7 +61,7 @@ export function ReflectModal({
           <div>
             <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-black/50">You described it as</p>
             <div className="flex flex-wrap items-center gap-2">
-              <TypePill type={conn.type} />
+              <RelationshipPills type={conn.type} label={conn.label} depth={conn.depth} />
               <span className="italic text-black/70">“{conn.context}”</span>
             </div>
           </div>
@@ -79,7 +70,7 @@ export function ReflectModal({
           <div>
             <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-black/50">{name} described it as</p>
             <div className="flex flex-wrap items-center gap-2">
-              <TypePill type={conn.theirType} />
+              <RelationshipPills type={conn.theirType} label={conn.theirLabel} depth={conn.theirDepth} />
               {conn.theirContext && <span className="italic text-black/70">“{conn.theirContext}”</span>}
             </div>
           </div>
@@ -97,9 +88,9 @@ export function ReflectModal({
         <div className="mt-4">
           <RelationshipForm
             person={person}
-            initial={conn}
+            initial={{ type: conn.type, label: conn.label, depth: conn.depth ?? undefined, context: conn.context }}
             submitLabel="Save description"
-            onCancel={() => (startEditing || conn.type === 'unspecified' ? onClose() : setEditing(false))}
+            onCancel={() => (conn.type === 'unspecified' ? onClose() : setEditing(false))}
             onSubmit={(d) => {
               app.redescribeConnection(personId, d);
               onClose();

@@ -1,19 +1,21 @@
 import { useState } from 'react';
-import { ArrowLeftRight, Coffee, Hourglass, MessageSquare, Pencil, RefreshCw, Search, UserMinus, Users } from 'lucide-react';
+import { ArrowLeftRight, Coffee, Hourglass, RefreshCw, UserMinus, Users } from 'lucide-react';
 import type { Connection, Invitation, RelationshipType } from '../types';
 import { getPerson } from '../data/mockData';
 import { useApp } from '../store/AppContext';
-import { RELATIONSHIPS, SELECTABLE_TYPES, TIERS, UNFACETED_REVIEW_MONTHS, descriptionsDiffer, tierOf, TIER_ORDER } from '../lib/relationships';
-import { duration, firstName, formatDate, navigate, timeAgoShort } from '../lib/utils';
-import { Avatar, Button, Card, Modal, PersonLink } from '../components/ui';
-import { TypePill } from '../components/RelationshipBadge';
-import { Spectrum } from '../components/Spectrum';
+import { DEPTHS, DEPTH_ORDER, PRESET_TYPES, RELATIONSHIPS, UNFACETED_REVIEW_MONTHS, descriptionsDiffer } from '../lib/relationships';
+import { duration, firstName, formatDate, timeAgoShort } from '../lib/utils';
+import { Avatar, Button, Card, ConfirmPopover, Modal, PersonLink } from '../components/ui';
+import { RelationshipPills } from '../components/RelationshipBadge';
 import { RelationshipForm } from '../components/RelationshipForm';
 import { ReflectModal } from '../components/ReflectModal';
-import { useMySpectrum } from '../components/Sidebars';
-import { MetList, ReflectionSettings } from '../components/MetList';
+import { MetList } from '../components/MetList';
 
-type SortKey = 'recent' | 'type' | 'reflected';
+/** How many "Due for reflection" entries are shown before "Show all". */
+const DUE_PREVIEW_COUNT = 3;
+
+/** How many connections are shown before "Show all". */
+const CONNECTIONS_PREVIEW_COUNT = 3;
 
 function IncomingInvitation({ inv, onRedescribe }: { inv: Invitation; onRedescribe: () => void }) {
   const app = useApp();
@@ -33,7 +35,7 @@ function IncomingInvitation({ inv, onRedescribe }: { inv: Invitation; onRedescri
         {app.faceted && inv.type !== 'unspecified' && (
           <div className="mt-2 rounded-md bg-black/[0.03] p-2.5 text-sm">
             <span className="text-black/70">{name} describes your relationship as </span>
-            <TypePill type={inv.type} />
+            <RelationshipPills type={inv.type} label={inv.label} depth={inv.depth} />
             <p className="mt-1 italic text-black/70">“{inv.context}”</p>
           </div>
         )}
@@ -68,10 +70,9 @@ function IncomingInvitation({ inv, onRedescribe }: { inv: Invitation; onRedescri
   );
 }
 
-function ConnectionRow({ conn, onReflect, onEdit }: { conn: Connection; onReflect: () => void; onEdit: () => void }) {
+function ConnectionRow({ conn, onReflect }: { conn: Connection; onReflect: () => void }) {
   const app = useApp();
   const p = getPerson(conn.personId);
-  const due = app.isDue(conn);
 
   // Undifferentiated row: standard mode, or the redesign with faceted connections off.
   if (!app.faceted) {
@@ -83,19 +84,27 @@ function ConnectionRow({ conn, onReflect, onEdit }: { conn: Connection; onReflec
           <p className="truncate text-sm text-black/60">{p.headline}</p>
           <p className="text-xs text-black/50">Connected on {formatDate(conn.since)}</p>
         </div>
-        {app.redesign && app.renewalReminders && (
-          <Button variant={due ? 'primary' : 'secondary'} size="sm" onClick={onReflect}>
+        {app.redesign && (
+          <Button variant="secondary" size="sm" onClick={onReflect}>
             <RefreshCw size={14} /> Reflect
           </Button>
         )}
-        <Button variant="secondary" size="sm" onClick={() => navigate('/messaging')}>Message</Button>
-        <button
-          className="rounded-full p-2 text-black/60 hover:bg-black/5"
-          title="Remove connection"
-          onClick={() => confirm(`Remove ${p.name} from your connections?`) && app.removeConnection(p.id, false)}
-        >
-          <UserMinus size={18} />
-        </button>
+        <ConfirmPopover
+          title={`Remove ${p.name} from your connections?`}
+          detail={`${firstName(p.name)} won’t be notified.`}
+          confirmLabel="Remove"
+          onConfirm={() => app.removeConnection(p.id, false)}
+          trigger={(toggle, open) => (
+            <button
+              className="rounded-full p-2 text-black/60 hover:bg-black/5"
+              title="Remove connection"
+              aria-expanded={open}
+              onClick={toggle}
+            >
+              <UserMinus size={18} />
+            </button>
+          )}
+        />
       </li>
     );
   }
@@ -106,7 +115,7 @@ function ConnectionRow({ conn, onReflect, onEdit }: { conn: Connection; onReflec
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <PersonLink id={p.id} className="font-semibold">{p.name}</PersonLink>
-          <TypePill type={conn.type} />
+          <RelationshipPills type={conn.type} label={conn.label} depth={conn.depth} />
         </div>
         <p className="truncate text-sm text-black/60">{p.headline}</p>
         {conn.context ? (
@@ -117,7 +126,7 @@ function ConnectionRow({ conn, onReflect, onEdit }: { conn: Connection; onReflec
         {descriptionsDiffer(conn) && (
           <p className="mt-1 flex items-center gap-1.5 text-xs text-amber-800">
             <ArrowLeftRight size={13} /> {firstName(p.name)} describes this as{' '}
-            <TypePill type={conn.theirType!} size="xs" />
+            <RelationshipPills type={conn.theirType!} label={conn.theirLabel} depth={conn.theirDepth} size="xs" />
           </p>
         )}
         <p className="mt-1 text-xs text-black/50">
@@ -125,14 +134,8 @@ function ConnectionRow({ conn, onReflect, onEdit }: { conn: Connection; onReflec
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-2">
-        <Button variant={due ? 'primary' : 'secondary'} size="sm" onClick={onReflect}>
+        <Button variant="secondary" size="sm" onClick={onReflect}>
           <RefreshCw size={14} /> Reflect
-        </Button>
-        <Button variant="ghost" size="sm" onClick={onEdit}>
-          <Pencil size={14} /> Edit
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => navigate('/messaging')}>
-          <MessageSquare size={14} /> Message
         </Button>
       </div>
     </li>
@@ -141,29 +144,18 @@ function ConnectionRow({ conn, onReflect, onEdit }: { conn: Connection; onReflec
 
 export function Network() {
   const app = useApp();
-  const spectrum = useMySpectrum();
   const [typeFilter, setTypeFilter] = useState<RelationshipType | 'all'>('all');
-  const [q, setQ] = useState('');
-  const [sort, setSort] = useState<SortKey>('recent');
-  const [reflecting, setReflecting] = useState<{ id: string; edit: boolean } | null>(null);
+  const [reflecting, setReflecting] = useState<string | null>(null);
   const [redescribing, setRedescribing] = useState<Invitation | null>(null);
+  const [showAllDue, setShowAllDue] = useState(false);
+  const [showAllConnections, setShowAllConnections] = useState(false);
 
   const countOf = (t: RelationshipType) => app.connections.filter((c) => c.type === t).length;
 
+  const showingFilter = app.faceted && typeFilter !== 'all';
   const shown = app.connections
     .filter((c) => !app.faceted || typeFilter === 'all' || c.type === typeFilter)
-    .filter((c) => {
-      const p = getPerson(c.personId);
-      // Hidden descriptions aren't searchable while faceted connections are toggled off.
-      const searchContext = app.faceted || !app.redesign;
-      return (p.name + p.headline + (searchContext ? c.context : '')).toLowerCase().includes(q.toLowerCase());
-    })
-    .sort((a, b) => {
-      if (!app.faceted) return b.since.localeCompare(a.since);
-      if (sort === 'type') return TIER_ORDER.indexOf(tierOf(a.type)) - TIER_ORDER.indexOf(tierOf(b.type));
-      if (sort === 'reflected') return a.lastReviewed.localeCompare(b.lastReviewed);
-      return b.since.localeCompare(a.since);
-    });
+    .sort((a, b) => b.since.localeCompare(a.since)); // most recently added first
 
   const filterButton = (id: RelationshipType | 'all', label: string, count: number, Icon = Users) => (
     <button
@@ -185,9 +177,10 @@ export function Network() {
           {app.faceted ? (
             <>
               {filterButton('all', 'All relationships', app.connections.length)}
-              {[...SELECTABLE_TYPES, 'unspecified' as const].map((t) =>
-                filterButton(t, RELATIONSHIPS[t].label, countOf(t), RELATIONSHIPS[t].icon),
-              )}
+              {[...PRESET_TYPES, 'other' as const, 'unspecified' as const]
+                // "Not described" only appears when there is something in it.
+                .filter((t) => t !== 'unspecified' || countOf(t) > 0)
+                .map((t) => filterButton(t, RELATIONSHIPS[t].label, countOf(t), RELATIONSHIPS[t].icon))}
             </>
           ) : (
             filterButton('all', 'Connections', app.connections.length)
@@ -204,11 +197,6 @@ export function Network() {
             Following <span className="float-right">{app.following.length}</span>
           </div>
         </Card>
-        {app.redesign && (
-          <div className="mt-2">
-            <ReflectionSettings />
-          </div>
-        )}
       </aside>
 
       <main className="min-w-0 space-y-2">
@@ -235,7 +223,7 @@ export function Network() {
                     <li key={inv.id} className="flex flex-wrap items-center gap-2 text-sm">
                       <Avatar person={p} size="xs" />
                       <PersonLink id={p.id} className="font-semibold">{p.name}</PersonLink>
-                      {app.faceted && inv.type !== 'unspecified' && <TypePill type={inv.type} size="xs" />}
+                      {app.faceted && inv.type !== 'unspecified' && <RelationshipPills type={inv.type} label={inv.label} depth={inv.depth} size="xs" />}
                       <span className="text-xs text-black/50">sent {timeAgoShort(inv.sentAt)} ago</span>
                       <span className="ml-auto flex gap-1">
                         <Button variant="ghost" size="sm" onClick={() => app.withdrawInvitation(inv.id)}>Withdraw</Button>
@@ -263,7 +251,7 @@ export function Network() {
                 {app.faceted ? (
                   <p className="text-sm text-black/60">
                     Relationships change. Nuance periodically asks whether a connection still describes something real —
-                    brief encounters after {TIERS.light.reviewMonths} months, shared workplaces after {TIERS.working.reviewMonths}, close relationships after {TIERS.deep.reviewMonths}.
+                    depending on how well you know them: {DEPTH_ORDER.map((d) => `${DEPTHS[d].label.toLowerCase()} after ${DEPTHS[d].reviewMonths} months`).join(', ')}.
                   </p>
                 ) : (
                   <p className="text-sm text-black/60">
@@ -274,14 +262,14 @@ export function Network() {
               </div>
             </div>
             <ul className="border-t border-black/10">
-              {app.dueConnections.map((c) => {
+              {(showAllDue ? app.dueConnections : app.dueConnections.slice(0, DUE_PREVIEW_COUNT)).map((c) => {
                 const p = getPerson(c.personId);
                 return (
                   <li key={c.personId} className="flex items-center gap-3 border-t border-black/10 px-4 py-2.5 first:border-t-0">
                     <Avatar person={p} size="xs" />
                     <div className="min-w-0 flex-1 text-sm">
                       <span className="font-semibold">{p.name}</span>{' '}
-                      {app.faceted && <TypePill type={c.type} size="xs" />}
+                      {app.faceted && <RelationshipPills type={c.type} label={c.label} depth={c.depth} size="xs" />}
                       <p className="truncate text-xs text-black/60">
                         {!app.faceted
                           ? `Connected ${duration(c.since)} ago · last reconsidered ${duration(c.lastReviewed)} ago`
@@ -290,75 +278,67 @@ export function Network() {
                           : `Last reflected on ${duration(c.lastReviewed)} ago · “${c.context}”`}
                       </p>
                     </div>
-                    <Button size="sm" onClick={() => setReflecting({ id: c.personId, edit: false })}>Reflect</Button>
+                    <Button variant="secondary" size="sm" onClick={() => setReflecting(c.personId)}>Reflect</Button>
                   </li>
                 );
               })}
             </ul>
+            {app.dueConnections.length > DUE_PREVIEW_COUNT && (
+              <button
+                onClick={() => setShowAllDue(!showAllDue)}
+                className="w-full border-t border-black/10 py-2.5 text-sm font-semibold text-black/60 hover:bg-black/5"
+              >
+                {showAllDue ? 'Show less' : `Show all (${app.dueConnections.length})`}
+              </button>
+            )}
           </Card>
         )}
 
         <Card>
-          <div className="px-4 py-3">
-            {app.faceted ? (
-              <div className="grid gap-4 sm:grid-cols-[1fr_260px]">
-                <div>
-                  <h2 className="font-semibold">Your connections by relationship depth</h2>
-                  <p className="text-sm text-black/60">
-                    Not “{app.connections.length} connections” — {app.connections.length} relationships of different kinds.
-                  </p>
-                </div>
-                <Spectrum counts={spectrum} compact />
-              </div>
-            ) : (
-              <h2 className="font-semibold">{app.connections.length} Connections</h2>
-            )}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <div className="flex flex-1 items-center gap-2 rounded px-2 ring-1 ring-black/30 focus-within:ring-2 focus-within:ring-brand">
-                <Search size={16} className="text-black/50" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or context" className="w-full py-1.5 text-sm outline-none" />
-              </div>
-              {app.faceted && (
-                <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="rounded px-2 py-1.5 text-sm ring-1 ring-black/30">
-                  <option value="recent">Recently added</option>
-                  <option value="type">Relationship depth</option>
-                  <option value="reflected">Least recently reflected</option>
-                </select>
+          {(!app.faceted || showingFilter) && (
+            <div className="px-4 py-3">
+              {!app.faceted && <h2 className="font-semibold">{app.connections.length} Connections</h2>}
+              {showingFilter && (
+                <p className="text-xs text-black/60">
+                  Showing: {RELATIONSHIPS[typeFilter].label} ·{' '}
+                  <button className="font-semibold text-brand hover:underline" onClick={() => setTypeFilter('all')}>show all</button>
+                </p>
               )}
             </div>
-            {app.faceted && typeFilter !== 'all' && (
-              <p className="mt-2 text-xs text-black/60">
-                Showing: {RELATIONSHIPS[typeFilter].label} ·{' '}
-                <button className="font-semibold text-brand hover:underline" onClick={() => setTypeFilter('all')}>show all</button>
-              </p>
-            )}
-          </div>
+          )}
           <ul className="border-t border-black/10">
-            {shown.map((c) => (
+            {(showAllConnections ? shown : shown.slice(0, CONNECTIONS_PREVIEW_COUNT)).map((c) => (
               <ConnectionRow
                 key={c.personId}
                 conn={c}
-                onReflect={() => setReflecting({ id: c.personId, edit: false })}
-                onEdit={() => setReflecting({ id: c.personId, edit: true })}
+                onReflect={() => setReflecting(c.personId)}
               />
             ))}
             {shown.length === 0 && <li className="px-4 py-4 text-sm text-black/60">No connections match.</li>}
           </ul>
+          {shown.length > CONNECTIONS_PREVIEW_COUNT && (
+            <button
+              onClick={() => setShowAllConnections(!showAllConnections)}
+              className="w-full border-t border-black/10 py-2.5 text-sm font-semibold text-black/60 hover:bg-black/5"
+            >
+              {showAllConnections ? 'Show less' : `Show all (${shown.length})`}
+            </button>
+          )}
         </Card>
       </main>
 
       {reflecting && (
-        <ReflectModal personId={reflecting.id} startEditing={reflecting.edit} onClose={() => setReflecting(null)} />
+        <ReflectModal personId={reflecting} onClose={() => setReflecting(null)} />
       )}
       {redescribing && (
         <Modal title={`Describe your relationship with ${firstName(getPerson(redescribing.personId).name)}`} onClose={() => setRedescribing(null)} wide>
           <p className="mb-4 text-sm text-black/70">
-            {firstName(getPerson(redescribing.personId).name)} described it as <TypePill type={redescribing.type} />. You can
+            {firstName(getPerson(redescribing.personId).name)} described it as <RelationshipPills type={redescribing.type} label={redescribing.label} depth={redescribing.depth} />. You can
             accept while describing it your own way — both descriptions are kept, and neither overrides the other.
           </p>
           <RelationshipForm
             person={getPerson(redescribing.personId)}
-            initial={{ type: redescribing.type, context: '' }}
+            initial={{ type: redescribing.type, label: redescribing.label, depth: redescribing.depth ?? undefined, context: '' }}
             submitLabel="Accept with my description"
             onCancel={() => setRedescribing(null)}
             onSubmit={(d) => {

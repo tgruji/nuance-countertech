@@ -1,4 +1,4 @@
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import type { Person } from '../types';
 import { initials } from '../lib/utils';
@@ -104,6 +104,75 @@ export function Modal({
         <div className="px-6 py-4">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-black/10 px-6 py-3">{footer}</div>}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A small in-app confirmation shown under its trigger, used instead of the browser's confirm().
+ * Closes on Cancel, Escape or a click elsewhere; only the confirm button runs `onConfirm`.
+ */
+export function ConfirmPopover({
+  title,
+  detail,
+  confirmLabel,
+  onConfirm,
+  trigger,
+  align = 'right',
+  className = '',
+}: {
+  title: string;
+  detail?: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  /** Renders the element that opens the confirmation. */
+  trigger: (toggle: () => void, open: boolean) => ReactNode;
+  /** Which edge of the trigger the box lines up with; use 'left' when the trigger is near the left of the page. */
+  align?: 'left' | 'right';
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className={`relative ${className}`}>
+      {trigger(() => setOpen(!open), open)}
+      {open && (
+        <div
+          role="alertdialog"
+          aria-label={title}
+          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg bg-white p-3 text-left text-sm shadow-lg ring-1 ring-black/10`}
+        >
+          <p className="font-semibold">{title}</p>
+          {detail && <p className="mt-0.5 text-xs text-black/60">{detail}</p>}
+          <div className="mt-3 flex justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                setOpen(false);
+                onConfirm();
+              }}
+            >
+              {confirmLabel}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
