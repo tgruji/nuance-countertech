@@ -27,7 +27,7 @@ export function MetList() {
           <h2 className="font-semibold">Met list{pending.length ? ` (${pending.length})` : ''}</h2>
           <p className="text-sm text-black/60">
             People you’ve met but haven’t yet invited. Nothing is sent until you confirm. Each encounter has a{' '}
-            {MET_REFLECTION_DAYS}-day reflection period.
+            {MET_REFLECTION_DAYS}-day buffer period.
           </p>
         </div>
       </div>
