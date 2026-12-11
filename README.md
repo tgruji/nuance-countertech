@@ -19,34 +19,42 @@ npm run dev
 
 Then open the URL Vite prints (usually http://localhost:5173). Stop it with Ctrl + C.
 
-## Demo walkthrough
+## Features
 
-1. **Mode toggle** (top right): switch between *Standard mode* (one-click connections, "1st" badges,
-   "500+ connections") and the *Nuance redesign*. Both modes show the same network.
-2. **Connect** on a suggested person: with the *reflection buffer* on (My Network → Reflection settings),
-   they go onto your **Met list** for a 7-day reflection period — nothing is sent. Confirm (→ describe the
-   relationship and send the invitation), dismiss, or leave it pending; unconfirmed encounters are removed
-   from the Met list after 7 days, and only a new Connect request restarts the process.
-   With the buffer off, Connect goes straight to the invitation step: choose a relationship type and say
-   what it rests on, and how well you know them.
-3. **My Network → Invitations**: see how the sender describes the relationship. You can *Agree & accept*,
-   *describe it differently* (both descriptions are kept), *Follow instead*, or *Ignore*.
-4. **Due for reflection**: connections come back for review over time (brief: 6 months, shared
-   workplace/study: 12, close: 18; undescribed ones right away). Confirm, redescribe, downgrade to
-   follow, or remove. Reminders can be switched off and never change anything on their own; **Edit**
-   (on any connection row or profile) changes a description at any time.
-5. **Profiles** show "How you know each other" (both sides' descriptions, including disagreements) and a
-   relationship spectrum in place of a connection count.
-6. **Feed** can be filtered by relationship depth.
-7. **Me → Reset demo data** restores the original state.
+1. **Compare menu** (top right of the navbar): switch between **Nuance** and **Standard LinkedIn**
+   (one-click connections, "· 1st" labels, "500+ connections") on the same network, and turn each
+   Nuance feature on or off on its own: **Buffer period**, **Faceted connections** and **Renewal system**.
+   The feature switches are greyed out in Standard mode.
+2. **Buffer period (Met list)**: **Connect** adds the person to your **Met list** instead of sending an
+   invitation. Each entry has a 7-day reflection period: confirm (describe the relationship and send the
+   invitation), dismiss, or leave it pending. Unconfirmed entries are removed from the Met list after
+   7 days, and only a new Connect request restarts the process. With the buffer off, Connect goes
+   straight to the invitation step.
+3. **Faceted connections**: every connection has two tags, plus a short description in your own words:
+   - a **relationship tag**: Collaborator, Mentor, Mentee, Colleague, Classmate, Event contact,
+     Online contact, or **Something else** (your own wording);
+   - a **depth tag**, from fixed presets: Met briefly, Had a conversation, Worked together, Interacted
+     regularly.
+
+   Both people's descriptions are kept and shown side by side; neither overrides the other.
+4. **Invitations** (My Network): see how the sender describes the relationship, then *Agree & accept*,
+   *describe it differently*, *Follow instead*, or *Ignore*.
+5. **Renewal system**: connections are listed under **Due for reflection** at intervals set by their depth
+   tag (met briefly 6 months, had a conversation 9, worked together 12, interacted regularly 18; one
+   6-month cycle when faceted connections are off). Nothing is removed automatically.
+6. **Reflect** (on every connection and profile, at any time): confirm the description is still accurate,
+   update the tags and description, switch to **Follow**, or remove the connection.
+7. **Profiles** show the total followers and connections, a breakdown of connections by depth, and
+   "How you know each other" with both sides' descriptions.
+8. **Reset demo** (navbar) restores the original data after a confirmation.
 
 ## Where things live
 
 | Path | What it holds |
 | --- | --- |
 | `src/types.ts` | Data model (Person, Connection, Invitation, …) |
-| `src/lib/relationships.ts` | Relationship types, tiers, colours, review intervals. Edit this to change the vocabulary |
+| `src/lib/relationships.ts` | Relationship tags, depth tags, colours and review intervals. Edit this to change the vocabulary |
 | `src/data/mockData.ts` | Fictional people, connections, invitations, posts, messages |
 | `src/store/AppContext.tsx` | App state, actions, and localStorage persistence |
-| `src/components/` | Navbar, post cards, relationship form, connect/reflect modals, Met list, … |
+| `src/components/` | Navbar (incl. Compare menu), post cards, relationship form, connect/reflect modals, Met list, … |
 | `src/pages/` | Home, Network, Profile, Messaging, Notifications |
