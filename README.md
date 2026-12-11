@@ -1,5 +1,7 @@
 # Nuance — a countertechnology prototype
 
+**Live demo: https://tgruji.github.io/nuance-countertech/**
+
 A LinkedIn-inspired professional network built for the University of Cambridge R175 Countertechnologies
 project. It shows a redesign in which a "connection" is no longer one undifferentiated thing. All people,
 organisations and posts are fictional. There is no real API: data is local mock data persisted in `localStorage`.
