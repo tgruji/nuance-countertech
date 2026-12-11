@@ -96,7 +96,6 @@ export interface MetEntry {
   personId: string;
   metAt: string;
   expiresAt: string; // end of the reflection period
-  leftPending?: boolean; // user explicitly chose to keep thinking
 }
 
 export interface Post {

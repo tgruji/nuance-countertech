@@ -10,9 +10,9 @@ import { ConnectModal } from './ConnectButton';
 /**
  * The reflection buffer. Clicking Connect (with the buffer on) puts someone here
  * instead of sending an invitation. Each encounter has a seven-day reflection
- * period in which it can be confirmed (→ normal invitation step), dismissed, or
- * left pending. If left until the period ends, the entry is removed — nothing is
- * ever sent automatically, and only a new Connect request starts the process again.
+ * period in which it can be confirmed (→ normal invitation step) or dismissed.
+ * If left until the period ends, the entry is removed — nothing is ever sent
+ * automatically, and only a new Connect request starts the process again.
  */
 export function MetList() {
   const app = useApp();
@@ -48,13 +48,9 @@ export function MetList() {
                 <p className="text-xs text-black/50">
                   Added {timeAgoShort(m.metAt)} ago · {left} day{left === 1 ? '' : 's'} left to reflect (until{' '}
                   {new Date(m.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })})
-                  {m.leftPending && <span className="ml-1 font-semibold text-black/60">· Left pending</span>}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button variant="ghost" size="sm" onClick={() => app.dismissMet(p.id)}>Dismiss</Button>
-                  {!m.leftPending && (
-                    <Button variant="muted" size="sm" onClick={() => app.leaveMetPending(p.id)}>Leave pending</Button>
-                  )}
                   {app.faceted ? (
                     <Button size="sm" onClick={() => setConfirming(p.id)}>Confirm & describe</Button>
                   ) : (

@@ -139,8 +139,6 @@ function useAppStore() {
       ],
     };
   };
-  const updateMet = (personId: string, patch: Partial<MetEntry>) =>
-    update((s) => ({ metList: s.metList.map((m) => (m.personId === personId ? { ...m, ...patch } : m)) }));
 
   const actions = {
     setMode: (mode: Mode) =>
@@ -185,8 +183,6 @@ function useAppStore() {
 
     dismissMet: (personId: string) =>
       update((s) => ({ metList: s.metList.filter((m) => m.personId !== personId) })),
-
-    leaveMetPending: (personId: string) => updateMet(personId, { leftPending: true }),
 
     /** Demo helper: end the reflection period now instead of waiting seven days (the entry is removed). */
     expireMetNow: (personId: string) =>
