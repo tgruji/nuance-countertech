@@ -26,8 +26,8 @@ Then open the URL Vite prints (usually http://localhost:5173). Stop it with Ctrl
    Nuance feature on or off on its own: **Buffer period**, **Faceted connections** and **Renewal system**.
    The feature switches are greyed out in Standard mode.
 2. **Buffer period (Met list)**: **Connect** adds the person to your **Met list** instead of sending an
-   invitation. Each entry has a 7-day reflection period: confirm (describe the relationship and send the
-   invitation), dismiss, or leave it pending. Unconfirmed entries are removed from the Met list after
+   invitation. Each entry has a 7-day buffer period: confirm (describe the relationship and send the
+   invitation) or dismiss. Unconfirmed entries are removed from the Met list after
    7 days, and only a new Connect request restarts the process. With the buffer off, Connect goes
    straight to the invitation step.
 3. **Faceted connections**: every connection has two tags, plus a short description in your own words:
@@ -37,9 +37,10 @@ Then open the URL Vite prints (usually http://localhost:5173). Stop it with Ctrl
      regularly.
 
    Both people's descriptions are kept and shown side by side; neither overrides the other.
+   Where the two descriptions differ, a small marker appears next to the person's name.
 4. **Invitations** (My Network): see how the sender describes the relationship, then *Agree & accept*,
    *describe it differently*, *Follow instead*, or *Ignore*.
-5. **Renewal system**: connections are listed under **Due for reflection** at intervals set by their depth
+5. **Renewal system**: connections are listed under **Due for reflection** and in **Notifications** at intervals set by their depth
    tag (met briefly 6 months, had a conversation 9, worked together 12, interacted regularly 18; one
    6-month cycle when faceted connections are off). Nothing is removed automatically.
 6. **Reflect** (on every connection and profile, at any time): confirm the description is still accurate,
